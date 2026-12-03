@@ -35,8 +35,9 @@ deploy-devel:
     - build-linux
     - build-noarch
   script:
-    - cp -Rf dist/* /conda-devel/
-    - conda index /conda-devel/
+    # copy packages only, not dist index files
+    - for d in linux-64 noarch; do for f in dist/$d/*.conda dist/$d/*.tar.bz2; do if [ -e "$f" ]; then cp -f "$f" /conda-devel/$d/; fi; done; done
+    - flock /conda-devel/.reindex.lock -c "conda index /conda-devel/"
   tags:
     - conda
     - linux
@@ -55,8 +56,9 @@ deploy-stable:
     - build-linux
     - build-noarch
   script:
-    - cp -Rf dist/* /conda/
-    - conda index /conda/
+    # copy packages only, not dist index files
+    - for d in linux-64 noarch; do for f in dist/$d/*.conda dist/$d/*.tar.bz2; do if [ -e "$f" ]; then cp -f "$f" /conda/$d/; fi; done; done
+    - flock /conda/.reindex.lock -c "conda index /conda/"
   tags:
     - conda
     - linux
